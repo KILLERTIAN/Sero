@@ -7,7 +7,17 @@ class Settings(BaseSettings):
 
     app_name: str = "sero-api"
     environment: str = "development"
-    cors_origins: list[str] = ["http://localhost:3000"]
+    # Comma-separated in the environment, a list in code. pydantic-settings
+    # parses a bare list[str] as JSON, which means a deploy panel needs
+    # '["https://app.example.com"]' with the quotes and brackets exactly right
+    # -- and a malformed value fails at import with a stack trace rather than
+    # a readable error. A comma-separated string is what someone actually
+    # types into a hosting UI.
+    cors_origins: str = "http://localhost:3000"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
     # Local Postgres by default. The driver is part of the URL, so pointing this
     # at a hosted instance is the whole migration — nothing in the models or the
