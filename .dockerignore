@@ -1,0 +1,49 @@
+# Build context is the repo root for both images, so everything excluded here
+# is excluded from both. Without this the daemon uploads node_modules and the
+# Python venv on every build, which is most of a gigabyte and all of it
+# rebuilt inside the image anyway.
+
+node_modules
+**/node_modules
+.venv
+**/.venv
+__pycache__
+**/__pycache__
+*.pyc
+.mypy_cache
+**/.mypy_cache
+.ruff_cache
+**/.ruff_cache
+
+.next
+**/.next
+.turbo
+**/.turbo
+dist
+build
+
+# Secrets never enter an image layer. Coolify injects real values as
+# environment variables at build and run time.
+.env
+.env.*
+!.env.example
+
+# Local database and derived audio. The deployed API uses Postgres, and the
+# speech cache rebuilds itself on first use.
+*.db
+*.sqlite
+*.sqlite3
+.speech-cache
+**/.speech-cache
+
+.git
+.github
+.vscode
+.idea
+*.log
+.DS_Store
+
+# Docs and planning: they change constantly and would bust the build cache
+# without affecting the image.
+*.md
+!apps/api/README.md
